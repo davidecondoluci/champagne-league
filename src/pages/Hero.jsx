@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import Button from "../components/Button";
 import Navbar from "../components/Navbar";
+import { scrollToTarget } from "../lenis.js";
 
 // Funzione per calcolare quanto manca all'evento
 const TARGET_DATE = new Date("2026-07-04T00:00:00");
@@ -19,8 +20,8 @@ function getTimeLeft() {
 
 function CountdownUnit({ value, label }) {
   return (
-    <div className="flex flex-col items-center justify-center gap-2 rounded-2xl bg-blue-900/5 p-4">
-      <span className="w-[2ch] text-center text-5xl font-medium text-blue-900 tabular-nums md:text-8xl">
+    <div className="flex flex-col items-center justify-center gap-2 rounded-2xl bg-blue-900/5 p-3 sm:p-4">
+      <span className="w-[2ch] text-center text-[clamp(2.25rem,11vw,3rem)] font-medium text-blue-900 tabular-nums md:text-8xl">
         {String(value).padStart(2, "0")}
       </span>
       <span className="text-xs text-blue-900 md:text-sm">{label}</span>
@@ -108,20 +109,25 @@ function Hero() {
   return (
     <section
       id="home"
-      className="flex min-h-dvh flex-col overflow-hidden bg-white text-blue-900 md:h-dvh"
+      className="flex min-h-svh flex-col overflow-hidden bg-white text-blue-900"
     >
       <Navbar />
-      <div className="flex flex-1 flex-col items-center justify-center px-4 text-center">
+      <div className="flex flex-1 flex-col items-center justify-center px-4 pb-8 text-center">
         {/* Date badge → testo cliccabile per download ICS */}
-        <a
+        <button
+          type="button"
           onClick={downloadICS}
-          className="mb-6 inline-flex cursor-pointer items-center text-lg text-blue-900 md:text-xl bg-[linear-gradient(currentColor,currentColor)] bg-size-[0%_1px] bg-bottom-left bg-no-repeat transition-[background-size] duration-300 hover:bg-size-[100%_1px]"
+          title="Aggiungi al calendario"
+          className="mb-6 inline-flex cursor-pointer items-center bg-[linear-gradient(currentColor,currentColor)] bg-size-[0%_1px] bg-bottom-left bg-no-repeat text-lg text-blue-900 transition-[background-size] duration-300 hover:bg-size-[100%_1px] md:text-xl"
         >
           Sabato, 4 luglio 2026, ore 09:00
-        </a>
+        </button>
 
         {/* Resto invariato */}
-        <h1 ref={h1Ref}>
+        <h1
+          ref={h1Ref}
+          className="text-[clamp(2.5rem,14.5vw,3.75rem)] md:text-8xl"
+        >
           <span className="font-playfair text-grape-800 flex justify-center overflow-hidden italic">
             {wrapLetters("Il Torneo 12h")}
           </span>
@@ -132,18 +138,14 @@ function Hero() {
         <p className="mt-6 text-xl text-blue-900 md:text-2xl">
           Centro Sportivo La Pinetina di Appiano Gentile
         </p>
-        <div className="mt-8 grid grid-cols-4 gap-4 md:mt-12">
+        <div className="mt-8 grid grid-cols-4 gap-2 sm:gap-4 md:mt-12">
           <CountdownUnit value={timeLeft.days} label="Giorni" />
           <CountdownUnit value={timeLeft.hours} label="Ore" />
           <CountdownUnit value={timeLeft.minutes} label="Minuti" />
           <CountdownUnit value={timeLeft.seconds} label="Secondi" />
         </div>
         <Button
-          onClick={() =>
-            document
-              .getElementById("iscriviti")
-              ?.scrollIntoView({ behavior: "smooth" })
-          }
+          onClick={() => scrollToTarget("#iscriviti")}
           className="mt-8 bg-blue-900 text-white"
         >
           Come iscriversi

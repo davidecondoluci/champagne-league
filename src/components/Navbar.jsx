@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import gsap from "gsap";
-import { lenis } from "../lenis.js";
+import { lenis, scrollToTarget } from "../lenis.js";
 
 const links = [
   { label: "Dettagli", href: "#dettagli" },
@@ -80,7 +80,10 @@ function NavLink({ label, href, onClick, large }) {
         onClick={(e) => {
           if (href.startsWith("#")) {
             e.preventDefault();
-            lenis.scrollTo(href);
+            // Close the menu first (re-enables scrolling), then scroll
+            onClick?.();
+            requestAnimationFrame(() => scrollToTarget(href));
+            return;
           }
           onClick?.();
         }}
@@ -105,10 +108,17 @@ function Navbar() {
   const [open, setOpen] = useState(false);
   const overlayRef = useRef(null);
 
+  // Lock page scroll while the full-screen menu is open
   useEffect(() => {
-    document.body.style.overflow = open ? "hidden" : "";
+    if (!open) return;
+    lenis.stop();
+    document.documentElement.style.overflow = "hidden";
+    const onKey = (e) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
     return () => {
-      document.body.style.overflow = "";
+      lenis.start();
+      document.documentElement.style.overflow = "";
+      window.removeEventListener("keydown", onKey);
     };
   }, [open]);
 
@@ -136,10 +146,16 @@ function Navbar() {
 
   return (
     <>
-      <nav className="z-50 flex items-center justify-between px-4 py-4 md:px-8">
+      <nav className="relative z-50 flex items-center justify-between px-4 py-4 md:px-8">
         {/* Logo */}
-        <a href="#">
-          <img src="/logo.svg" alt="Champagne League" className="h-12 w-auto" />
+        <a href="#home" aria-label="Champagne League">
+          <img
+            src="/logo.svg"
+            alt="Champagne League"
+            width="48"
+            height="48"
+            className="h-12 w-auto"
+          />
         </a>
 
         {/* Desktop links — hidden on mobile/tablet */}
@@ -150,10 +166,12 @@ function Navbar() {
         </ul>
 
         {/* Hamburger — mobile & tablet only */}
-        <a
-          className={`cursor-pointer transition-opacity hover:opacity-60 lg:hidden ${navTextColor}`}
+        <button
+          type="button"
+          className={`flex cursor-pointer items-center transition-opacity hover:opacity-60 lg:hidden ${navTextColor}`}
           onClick={() => setOpen((v) => !v)}
-          aria-label={open ? "close" : "menu"}
+          aria-label={open ? "Chiudi menu" : "Apri menu"}
+          aria-expanded={open}
         >
           <span
             className="material-symbols-rounded"
@@ -161,16 +179,17 @@ function Navbar() {
           >
             {open ? "close" : "menu"}
           </span>
-        </a>
+        </button>
       </nav>
 
       {/* Full-page overlay menu */}
       <div
         ref={overlayRef}
-        className="fixed inset-0 z-10 flex flex-col items-end justify-center bg-white pr-4"
+        data-lenis-prevent
+        className="fixed inset-0 z-40 flex flex-col items-end overflow-y-auto overscroll-contain bg-white py-24 pr-4 lg:hidden"
         style={{ visibility: "hidden", opacity: 0 }}
       >
-        <ul className="flex flex-col items-end gap-4">
+        <ul className="my-auto flex flex-col items-end gap-4">
           {links.map((link) => (
             <NavLink
               key={link.href}

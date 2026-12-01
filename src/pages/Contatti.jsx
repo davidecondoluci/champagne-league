@@ -1,4 +1,5 @@
 import Button from "../components/Button";
+import { scrollToTarget } from "../lenis.js";
 
 const social = [
   { label: "Instagram", href: "https://www.instagram.com/champagneleague_" },
@@ -77,10 +78,10 @@ function Contatti() {
               </div>
             </div>
             {/* Torna su — solo desktop */}
-            <div className="hidden md:block">
+            <div className="hidden lg:block">
               <Button
                 className="border border-white/20 text-white"
-                onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+                onClick={() => scrollToTarget(0)}
               >
                 Torna su
                 <span
@@ -98,10 +99,10 @@ function Contatti() {
       {/* Bottom */}
       <div className="gap-1">
         {/* Torna su — solo mobile */}
-        <div className="mb-6 flex justify-start md:hidden">
+        <div className="mb-6 flex justify-start lg:hidden">
           <Button
             className="border border-white/20 text-white"
-            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+            onClick={() => scrollToTarget(0)}
           >
             Torna su
             <span
