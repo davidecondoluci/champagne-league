@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import gsap from "gsap";
 import Button from "../components/Button";
 
@@ -36,17 +36,6 @@ function Divise() {
     setActiveSlide(Math.min(index, jerseys.length - 1));
   };
 
-  useEffect(() => {
-    // Pre-decode all jersey images
-    jerseys.forEach(({ front, back }) => {
-      [front, back].forEach((src) => {
-        const img = new window.Image();
-        img.src = src;
-        img.decode().catch(() => {});
-      });
-    });
-  }, []);
-
   const handleMobileToggle = (i) => {
     const next = !flippedMobile[i];
     setFlippedMobile((prev) => prev.map((v, idx) => (idx === i ? next : v)));
@@ -76,7 +65,7 @@ function Divise() {
   return (
     <section
       id="divise"
-      className="relative flex min-h-dvh flex-col items-center justify-center gap-8 bg-white px-4 py-8 md:gap-16"
+      className="relative flex min-h-svh flex-col items-center justify-center gap-8 bg-white px-4 py-8 md:gap-16"
     >
       {/* Header */}
       <div className="flex flex-col items-center gap-4">
@@ -84,6 +73,7 @@ function Divise() {
           src="/partner/brancostore.svg"
           alt="Brancostore"
           className="h-8 w-auto"
+          loading="lazy"
         />
         <h3 className="text-center text-blue-900">
           <span className="font-playfair italic">Home</span>,{" "}
@@ -97,12 +87,12 @@ function Divise() {
       <div
         ref={sliderRef}
         onScroll={handleScroll}
-        className="scrollbar-hide flex w-full snap-x snap-mandatory gap-0 overflow-x-auto pb-2 md:hidden"
+        className="scrollbar-hide flex w-full snap-x snap-mandatory gap-0 overflow-x-auto overscroll-x-contain pb-2 md:hidden"
       >
         {jerseys.map((jersey, i) => (
           <div
             key={i}
-            className="flex shrink-0 snap-start items-center justify-center"
+            className="flex shrink-0 cursor-pointer snap-start items-center justify-center"
             style={{ width: "100%" }}
             onClick={() => handleMobileToggle(i)}
           >
@@ -118,6 +108,9 @@ function Divise() {
                 src={jersey.back}
                 alt={`${jersey.label} retro`}
                 draggable={false}
+                width={800}
+                height={1035}
+                loading="lazy"
                 decoding="async"
                 style={{ width: "100%", height: "auto", display: "block" }}
               />
@@ -127,6 +120,9 @@ function Divise() {
                 src={jersey.front}
                 alt={`${jersey.label} fronte`}
                 draggable={false}
+                width={800}
+                height={1041}
+                loading="lazy"
                 decoding="async"
                 style={{
                   width: "100%",
@@ -173,6 +169,9 @@ function Divise() {
               src={jersey.back}
               alt={`${jersey.label} retro`}
               draggable={false}
+              width={800}
+              height={1035}
+              loading="lazy"
               decoding="async"
               style={{ width: "100%", height: "auto", display: "block" }}
             />
@@ -182,6 +181,9 @@ function Divise() {
               src={jersey.front}
               alt={`${jersey.label} fronte`}
               draggable={false}
+              width={800}
+              height={1041}
+              loading="lazy"
               decoding="async"
               style={{
                 width: "100%",

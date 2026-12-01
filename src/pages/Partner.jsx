@@ -105,6 +105,8 @@ function PartnerCard({ src, alt, padding, href }) {
     <img
       src={src}
       alt={alt}
+      loading="lazy"
+      decoding="async"
       className="pointer-events-none h-full w-full object-contain opacity-50 grayscale transition-all duration-500 select-none group-hover:opacity-100 group-hover:grayscale-0 group-active:opacity-100 group-active:grayscale-0"
       draggable={false}
     />
@@ -137,38 +139,70 @@ function PartnerCard({ src, alt, padding, href }) {
 /* Infinite marquee — GSAP modifiers: anima verso un numero enorme, il modifier
    wrappa matematicamente il valore ogni frame → zero reset, zero scatto. */
 function MarqueeRow({ items, direction = "left", speed = 32 }) {
+  const rowRef = useRef(null);
   const trackRef = useRef(null);
   const tweenRef = useRef(null);
 
   useEffect(() => {
+    const row = rowRef.current;
     const track = trackRef.current;
-    if (!track) return;
+    if (!row || !track) return;
+
+    let oneSetWidth = 0;
+    let lastWidth = 0;
+    let visible = true;
+    const measure = () => {
+      oneSetWidth = track.scrollWidth / 5;
+    };
 
     const raf = requestAnimationFrame(() => {
-      const oneSetWidth = track.scrollWidth / 5;
-      // 500 set-widths di distanza = ~16.000 secondi a speed=32 → mai si ferma
+      measure();
+      lastWidth = window.innerWidth;
+      // 500 set-widths di distanza → in pratica non finisce mai
       const bigDist = oneSetWidth * 500;
 
       gsap.set(track, { x: 0 });
       tweenRef.current = gsap.to(track, {
         x: direction === "left" ? -bigDist : bigDist,
-        duration: (bigDist / oneSetWidth) * speed,
+        duration: 500 * speed,
         ease: "none",
         modifiers: {
           x: gsap.utils.unitize((x) => {
             const v = parseFloat(x);
+            if (!oneSetWidth) return 0;
             // left: 0 → -oneSetWidth → 0 → … (wrapping negativo)
-            // right: 0 → -oneSetWidth (partenza visiva) → 0 → … (wrapping positivo)
+            // right: -oneSetWidth → 0 → … (wrapping positivo)
             return direction === "left"
               ? -(Math.abs(v) % oneSetWidth)
               : (v % oneSetWidth) - oneSetWidth;
           }),
         },
       });
+      if (!visible) tweenRef.current.pause();
     });
+
+    // Card size changes at the md breakpoint: re-measure on width changes
+    // (ignore the height-only resizes caused by the mobile address bar)
+    const onResize = () => {
+      if (window.innerWidth === lastWidth) return;
+      lastWidth = window.innerWidth;
+      measure();
+    };
+    window.addEventListener("resize", onResize);
+
+    // Don't animate while the section is off-screen (saves CPU/battery)
+    const io = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      if (!tweenRef.current) return;
+      if (visible) tweenRef.current.resume();
+      else tweenRef.current.pause();
+    });
+    io.observe(row);
 
     return () => {
       cancelAnimationFrame(raf);
+      window.removeEventListener("resize", onResize);
+      io.disconnect();
       tweenRef.current?.kill();
     };
   }, [direction, speed]);
@@ -180,6 +214,7 @@ function MarqueeRow({ items, direction = "left", speed = 32 }) {
 
   return (
     <div
+      ref={rowRef}
       className="w-full overflow-hidden"
       onMouseEnter={slowDown}
       onMouseLeave={speedUp}
@@ -202,7 +237,7 @@ function Partner() {
   return (
     <section
       id="partner"
-      className="flex min-h-dvh flex-col items-center justify-center overflow-hidden bg-blue-900 py-16 md:py-0"
+      className="flex min-h-svh flex-col items-center justify-center overflow-hidden bg-blue-900 py-16 md:py-0"
     >
       <h2 className="mb-12 px-4 text-center text-white">
         <span>I nostri </span>
