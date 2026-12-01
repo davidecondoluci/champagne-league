@@ -74,8 +74,7 @@ function Premi() {
     if (!container || !cardsContainer || cards.length === 0) return;
 
     const ctx = gsap.context(() => {
-      const getDistance = () =>
-        cardsContainer.scrollWidth - window.innerWidth;
+      const getDistance = () => cardsContainer.scrollWidth - window.innerWidth;
 
       const scrollTween = gsap.to(cardsContainer, {
         x: () => -getDistance(),
@@ -137,7 +136,7 @@ function Premi() {
       {/* Horizontal scroll pinned effect (all screens) */}
       <div
         ref={containerRef}
-        className="flex h-dvh flex-col justify-center overflow-hidden"
+        className="flex h-svh flex-col justify-center overflow-hidden"
       >
         <div
           ref={cardsContainerRef}

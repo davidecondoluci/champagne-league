@@ -83,10 +83,10 @@ function Stat({ num, suffix, label, thousands, color }) {
   return (
     <div
       ref={containerRef}
-      className="flex w-1/2 flex-col items-center gap-2 px-4 py-2 md:w-auto md:px-8 md:py-0"
+      className="flex w-1/2 flex-col items-center gap-2 px-4 py-2 lg:w-auto lg:px-5 lg:py-0 xl:px-8"
     >
       <div
-        className="relative text-5xl font-medium tabular-nums md:text-6xl lg:text-8xl"
+        className="relative text-5xl font-medium tabular-nums md:text-6xl lg:text-7xl xl:text-8xl"
         style={{ color }}
       >
         {/* ghost: riserva sempre lo spazio del valore finale */}
@@ -100,7 +100,7 @@ function Stat({ num, suffix, label, thousands, color }) {
           <span>{suffix}</span>
         </span>
       </div>
-      <p className="flex min-h-8 items-start justify-center text-center text-xs tracking-widest text-blue-900/60 uppercase sm:text-sm md:min-h-0 md:text-base">
+      <p className="flex min-h-8 items-start justify-center text-center text-xs tracking-widest text-blue-900/60 uppercase sm:text-sm lg:min-h-0 lg:text-base">
         {label}
       </p>
     </div>
@@ -111,7 +111,7 @@ function Storia() {
   return (
     <section
       id="storia"
-      className="flex min-h-fit flex-col justify-center gap-10 bg-white px-4 py-16 text-blue-900 md:min-h-screen md:gap-24 md:px-8 md:py-12"
+      className="flex flex-col justify-center gap-10 bg-white px-4 py-16 text-blue-900 md:gap-16 md:px-8 lg:min-h-svh lg:gap-24 lg:py-12"
     >
       {/* Header */}
       <h2 className="text-center">
@@ -119,7 +119,7 @@ function Storia() {
         <span className="font-playfair italic">storia</span>
       </h2>
 
-      {/* Stats — mobile: 2 per riga, desktop: 4 per riga */}
+      {/* Stats — mobile/tablet: 2 per riga, desktop: 4 per riga */}
       <div className="flex flex-col items-center gap-4">
         {[
           stats.slice(0, 2),
@@ -129,7 +129,7 @@ function Storia() {
         ].map((row, rowIdx) => (
           <div
             key={rowIdx}
-            className="flex w-full items-start justify-center md:hidden"
+            className="flex w-full items-start justify-center lg:hidden"
           >
             {row.map((stat, i) => (
               <Fragment key={stat.label}>
@@ -144,7 +144,7 @@ function Storia() {
         {[stats.slice(0, 4), stats.slice(4)].map((row, rowIdx) => (
           <div
             key={rowIdx}
-            className="hidden items-center justify-center md:flex"
+            className="hidden items-center justify-center lg:flex"
           >
             {row.map((stat, i) => (
               <Fragment key={stat.label}>

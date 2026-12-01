@@ -51,7 +51,7 @@ function Dettagli() {
     let ctx = gsap.context(() => {
       // Desktop: Animazione pinned (tutti nascosti e svelati scubbing)
       let mm = gsap.matchMedia();
-      mm.add("(min-width: 768px)", () => {
+      mm.add("(min-width: 1024px)", () => {
         paras.forEach((para) => {
           gsap.set(para.querySelectorAll("span > span"), { y: "110%" });
         });
@@ -61,6 +61,7 @@ function Dettagli() {
           start: "top top",
           end: "bottom bottom",
           pin: container,
+          pinSpacing: false, // the 300vh wrapper already reserves the space
         });
 
         const tl = gsap.timeline({
@@ -87,7 +88,7 @@ function Dettagli() {
       });
 
       // Mobile: niente pin, reveal per pannello al scroll
-      mm.add("(max-width: 767px)", () => {
+      mm.add("(max-width: 1023px)", () => {
         paras.forEach((para) => {
           gsap.set(para.querySelectorAll("span > span"), { y: "110%" });
           gsap.to(para.querySelectorAll("span > span"), {
@@ -111,16 +112,16 @@ function Dettagli() {
   return (
     <section
       id="dettagli"
-      className="relative overflow-x-hidden bg-blue-900 text-white"
+      className="relative overflow-x-clip bg-blue-900 text-white"
     >
-      <div ref={pinHeightRef} className="h-auto md:h-[300vh]">
+      <div ref={pinHeightRef} className="h-auto lg:h-[300vh]">
         <div
           ref={containerRef}
-          className="z-10 flex flex-col gap-6 p-4 py-8 md:h-screen md:justify-between md:gap-0 md:px-8 md:py-24"
+          className="z-10 flex flex-col gap-6 p-4 py-8 md:px-8 md:py-16 lg:h-screen lg:justify-between lg:gap-0 lg:py-24"
         >
           {/* Titolo sezione */}
-          <div className="flex flex-row justify-between gap-6 border-b border-white/20 pb-8">
-            <h2 className="text-white">
+          <div className="flex flex-row flex-wrap items-end justify-between gap-4 border-b border-white/20 pb-8">
+            <h2 className="whitespace-nowrap text-white">
               <span>I </span>
               <span className="font-playfair italic">Dettagli</span>
             </h2>
@@ -135,11 +136,11 @@ function Dettagli() {
           </div>
 
           {/* 3 colonne */}
-          <div className="grid grid-cols-1 md:grid-cols-3 md:h-full">
+          <div className="grid grid-cols-1 md:grid-cols-3 lg:h-full">
             {panels.map((panel, i) => (
               <div
                 key={i}
-                className={`flex flex-col gap-4 px-0 py-4 md:justify-between md:p-8 ${i < 2 ? "border-b border-white/20 md:border-r md:border-b-0" : ""}`}
+                className={`flex flex-col gap-4 px-0 py-4 md:px-6 md:py-6 lg:justify-between lg:p-8 ${i < 2 ? "border-b border-white/20 md:border-r md:border-b-0" : ""}`}
               >
                 {/* Titolo colonna */}
                 <div className="flex items-start justify-between">
@@ -149,7 +150,7 @@ function Dettagli() {
 
                 {/* Testo */}
                 <p
-                  className="md:text-2xl"
+                  className="md:text-lg xl:text-2xl"
                   ref={(el) => (paraRefs.current[i] = el)}
                 >
                   {panel.text}

@@ -60,10 +60,12 @@ function Iscriviti() {
         start: "top top",
         end: "bottom bottom",
         pin: container,
+        pinSpacing: false, // the 500vh wrapper already reserves the space
       });
 
       const gap = 30;
-      const distPerCard =
+      // Function so it is recomputed on every ScrollTrigger.refresh (resize/rotate)
+      const distPerCard = () =>
         (pinHeight.clientHeight - window.innerHeight) / cards.length;
 
       gsap.set(cards, {
@@ -75,8 +77,8 @@ function Iscriviti() {
         const tl = gsap.timeline({
           scrollTrigger: {
             trigger: pinHeight,
-            start: "top top+=" + distPerCard * index,
-            end: "bottom bottom+=" + distPerCard * index,
+            start: () => "top top+=" + distPerCard() * index,
+            end: () => "bottom bottom+=" + distPerCard() * index,
             scrub: 0.5,
           },
         });
@@ -107,7 +109,7 @@ function Iscriviti() {
       <div ref={pinHeightRef} className="h-[500vh]">
         <div
           ref={containerRef}
-          className="relative flex h-dvh items-center justify-center bg-white"
+          className="relative flex h-svh items-center justify-center overflow-hidden bg-white"
         >
           {/* Title */}
           <div className="pointer-events-none absolute top-0 left-0 z-10 flex h-full w-full flex-col justify-between pt-12 pb-6 md:py-12">
@@ -129,7 +131,7 @@ function Iscriviti() {
           <div
             className="relative"
             style={{
-              width: "clamp(280px, 22vw, 380px)",
+              width: "min(clamp(260px, 22vw, 380px), 45svh)",
               aspectRatio: "0.75",
               perspective: "25vw",
             }}

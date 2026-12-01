@@ -39,7 +39,7 @@ function Pacchetti() {
   return (
     <section
       id="pacchetti"
-      className="flex min-h-dvh flex-col items-center justify-center gap-8 bg-blue-900 px-4 py-16 md:h-dvh md:gap-8 md:py-0"
+      className="flex min-h-svh flex-col items-center justify-center gap-8 bg-blue-900 px-4 py-16 md:min-h-svh md:gap-8 md:py-24"
     >
       <div className="flex flex-col items-center gap-4 text-center text-white">
         <h2>
